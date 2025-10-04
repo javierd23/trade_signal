@@ -167,3 +167,20 @@ Session window: skips the noisiest open & the sleepy midday zone.
 News gate: CALLs aren’t allowed when news is bearish, PUTs aren’t allowed when bullish.
 
 Tech: your RSI+MACD logic provides the directional trigger.
+
+
+# show top ideas from today's signals (default confidence >= 1)
+PYTHONPATH=. python scripts/pick_candidates.py
+
+# only consider signals from the last 30 minutes
+PYTHONPATH=. python scripts/pick_candidates.py --since-minutes 30
+
+# limit to a few tickers
+PYTHONPATH=. python scripts/pick_candidates.py --symbols AAPL NVDA MSFT
+
+# open option chain pages (tries IBKR, then Yahoo, then Nasdaq)
+PYTHONPATH=. python scripts/pick_candidates.py --open
+
+# force a specific provider
+PYTHONPATH=. python scripts/pick_candidates.py --open --provider ibkr
+PYTHONPATH=. python scripts/pick_candidates.py --open --provider yahoo
