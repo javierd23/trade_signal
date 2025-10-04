@@ -1,0 +1,14 @@
+2025-10-04 08:53:24,613 - INFO - AAPL | px=258.02 | tech=neutral | news=neutral | dir=NEUTRAL / no-trade | conf=0 | horizon=wait
+2025-10-04 09:04:03,525 - INFO - AAPL | px=258.02 | tech=neutral | news=neutral | dir=NEUTRAL / no-trade | conf=0 | horizon=wait
+2025-10-04 09:40:21,615 - INFO - AAPL | px=258.02 | tech=neutral | news=neutral | dir=NEUTRAL / no-trade | conf=0 | horizon=wait
+2025-10-04 11:06:35,261 - INFO - AAPL: NO-TRADE (filters) — Avg volume 313,812 < 1,000,000
+2025-10-04 11:06:35,283 - INFO - AAPL | px=258.02 | tech=neutral | news=neutral | dir=NEUTRAL / no-trade | conf=0 | horizon=wait
+2025-10-04 11:06:39,872 - INFO - NVDA: NO-TRADE (filters) — Avg volume 982,908 < 1,000,000
+2025-10-04 11:06:39,873 - INFO - NVDA | px=187.62 | tech=neutral | news=neutral | dir=NEUTRAL / no-trade | conf=0 | horizon=wait
+2025-10-04 11:06:44,480 - INFO - MSFT: NO-TRADE (filters) — Avg volume 74,878 < 1,000,000
+2025-10-04 11:06:44,481 - INFO - MSFT | px=517.35 | tech=neutral | news=neutral | dir=NEUTRAL / no-trade | conf=0 | horizon=wait
+2025-10-04 11:06:49,077 - INFO - AMZN: NO-TRADE (filters) — Avg volume 351,888 < 1,000,000
+2025-10-04 11:06:49,078 - INFO - AMZN | px=219.50 | tech=neutral | news=neutral | dir=NEUTRAL / no-trade | conf=0 | horizon=wait
+2025-10-04 11:06:53,672 - INFO - META: NO-TRADE (filters) — Avg volume 101,028 < 1,000,000
+2025-10-04 11:06:53,672 - INFO - META | px=710.41 | tech=neutral | news=neutral | dir=NEUTRAL / no-trade | conf=0 | horizon=wait
+2025-10-04 11:06:53,673 - INFO - Wrote 5 rows to data/backtests/today_signals.csv — Education only — not financial advice.
