@@ -1,85 +1,79 @@
 # config.py
 import os
 from dotenv import load_dotenv
-
 load_dotenv()
 
-# ===== IBKR connection (default for IB Gateway LIVE is 4001) =====
-IB_HOST = os.getenv("IB_HOST", "127.0.0.1")
-IB_PORT = int(os.getenv("IB_PORT", "4001"))   # IBG live=4001, IBG paper=4002, TWS paper=7497, TWS live=7496
-IB_CLIENT_ID = int(os.getenv("IB_CLIENT_ID", "1001"))
-
-# ===== External APIs =====
-FINNHUB_API_KEY = os.getenv("FINNHUB_API_KEY", "")
-
-# ===== Timezone (market logic assumes US RTH) =====
+# ====== Core ======
+TARGET_SYMBOL = os.getenv("TARGET_SYMBOL", "NVDA")     # <— change your single ticker here
 TIMEZONE = os.getenv("TIMEZONE", "America/New_York")
 
-# ===== Indicator settings =====
-RSI_WINDOW   = int(os.getenv("RSI_WINDOW", "14"))
-MACD_FAST    = int(os.getenv("MACD_FAST", "12"))
-MACD_SLOW    = int(os.getenv("MACD_SLOW", "26"))
-MACD_SIGNAL  = int(os.getenv("MACD_SIGNAL", "9"))
-ATR_WINDOW   = int(os.getenv("ATR_WINDOW", "14"))
-VOL_LOOKBACK = int(os.getenv("VOL_LOOKBACK", "20"))
+# IBKR connection (default: IB Gateway LIVE=4001)
+IB_HOST = os.getenv("IB_HOST", "127.0.0.1")
+IB_PORT = int(os.getenv("IB_PORT", "4001"))
+IB_CLIENT_ID = int(os.getenv("IB_CLIENT_ID", "1001"))
 
-# ===== Technical thresholds =====
-RSI_OVERSOLD  = float(os.getenv("RSI_OVERSOLD", "30"))
-RSI_OVERBOUGHT = float(os.getenv("RSI_OVERBOUGHT", "70"))
+# ====== Data windows ======
+# 5-min bars for entries; 30-min bars for regime
+HIST_DURATION_5 = os.getenv("HIST_DURATION_5", "5 D")
+HIST_DURATION_30 = os.getenv("HIST_DURATION_30", "30 D")
+BAR_SIZE_5 = os.getenv("BAR_SIZE_5", "5 mins")
+BAR_SIZE_30 = os.getenv("BAR_SIZE_30", "30 mins")
 
-# ===== News sentiment (VADER/FinBERT) =====
-# classification thresholds on final aggregated sentiment in [-1, +1]
-NEWS_BULLISH_MIN = float(os.getenv("NEWS_BULLISH_MIN", "0.10"))
-NEWS_BEARISH_MAX = float(os.getenv("NEWS_BEARISH_MAX", "-0.10"))
-
-# choose scorer: 0 = VADER (default), 1 = transformer (e.g., FinBERT)
-USE_TRANSFORMER = bool(int(os.getenv("USE_TRANSFORMER", "0")))
-TRANSFORMER_MODEL_NAME = os.getenv("TRANSFORMER_MODEL_NAME", "ProsusAI/finbert")
-
-# recency weighting: newer news gets more weight (half-life in hours)
-NEWS_HALFLIFE_HOURS = float(os.getenv("NEWS_HALFLIFE_HOURS", "8.0"))
-
-# source reliability weights (edit to taste)
-SOURCE_WEIGHTS = {
-    "Bloomberg": 1.3,
-    "Reuters": 1.25,
-    "The Wall Street Journal": 1.2,
-    "WSJ": 1.2,
-    "Financial Times": 1.2,
-    "CNBC": 1.1,
-    "Yahoo Finance": 1.0,
-    "MarketWatch": 1.0,
-    "Seeking Alpha": 0.9,
-    "Twitter": 0.6,
-    "X": 0.6,
-}
-
-# ===== Risk filters =====
-# avoid trading within +/- N days of these events
-EARNINGS_AVOID_DAYS = int(os.getenv("EARNINGS_AVOID_DAYS", "1"))
-MACRO_AVOID_DAYS    = int(os.getenv("MACRO_AVOID_DAYS", "1"))
-
-# minimum market quality requirements
-MIN_AVG_VOLUME = float(os.getenv("MIN_AVG_VOLUME", "1000000"))  # shares
-MIN_ATR_PCT    = float(os.getenv("MIN_ATR_PCT", "0.5"))         # percent of price, e.g. 0.5 => 0.5%
-
-# ===== Backtest / runtime data requirements =====
-MIN_BARS = int(os.getenv("MIN_BARS", "120"))  # minimum bars required to compute indicators robustly
-
-# backtest cost assumptions
-TRANSACTION_COST_BPS = float(os.getenv("TRANSACTION_COST_BPS", "1.0"))  # underlying roundtrip bps
-SLIPPAGE_BPS         = float(os.getenv("SLIPPAGE_BPS", "2.0"))          # additional bps
-TRAIN_TEST_SPLIT     = float(os.getenv("TRAIN_TEST_SPLIT", "0.7"))      # chronological split ratio
-
-# options proxy (very rough)
-ATM_DELTA               = float(os.getenv("ATM_DELTA", "0.5"))
-OPTION_SPREAD_BPS       = float(os.getenv("OPTION_SPREAD_BPS", "30.0"))
-OPTION_NOTIONAL_PER_TRADE = float(os.getenv("OPTION_NOTIONAL_PER_TRADE", "10000"))
-
-# ===== Output paths =====
-SIGNALS_CSV = os.getenv("SIGNALS_CSV", "data/backtests/today_signals.csv")
-
-# new convenience knobs (can be overridden via .env)
-HIST_DURATION = os.getenv("HIST_DURATION", "3 D")
-BAR_SIZE = os.getenv("BAR_SIZE", "5 mins")
+# ====== Session window ======
 ENFORCE_SESSION_WINDOW = os.getenv("ENFORCE_SESSION_WINDOW", "1") == "1"
+SESSION_AM_START = os.getenv("SESSION_AM_START", "09:40")  # skip opening minute noise
+SESSION_AM_END   = os.getenv("SESSION_AM_END",   "11:30")
+SESSION_PM_START = os.getenv("SESSION_PM_START", "14:00")
+SESSION_PM_END   = os.getenv("SESSION_PM_END",   "15:55")
+
+# ====== Indicator settings ======
+RSI_LEN = int(os.getenv("RSI_LEN", "7"))
+EMA_FAST_5 = int(os.getenv("EMA_FAST_5", "8"))
+EMA_SLOW_5 = int(os.getenv("EMA_SLOW_5", "21"))
+EMA_FAST_30 = int(os.getenv("EMA_FAST_30", "50"))
+EMA_SLOW_30 = int(os.getenv("EMA_SLOW_30", "200"))
+MACD_FAST = int(os.getenv("MACD_FAST", "12"))
+MACD_SLOW = int(os.getenv("MACD_SLOW", "26"))
+MACD_SIGNAL = int(os.getenv("MACD_SIGNAL", "9"))
+MACD_HIST_SIGMA = float(os.getenv("MACD_HIST_SIGMA", "0.5"))  # hist must exceed k * std
+
+# ====== Filters (intraday quality) ======
+MIN_ATR_PCT = float(os.getenv("MIN_ATR_PCT", "0.5"))     # e.g., 0.5% floor
+MIN_AVG_VOLUME = float(os.getenv("MIN_AVG_VOLUME", "0")) # if >0 use shares/bar
+MIN_AVG_DOLLAR_VOL = float(os.getenv("MIN_AVG_DOLLAR_VOL", "20000000"))  # $ per 5m bar
+VOL_MULTIPLIER_LAST_BAR = float(os.getenv("VOL_MULTIPLIER_LAST_BAR", "1.2"))  # last bar ≥ 1.2x avg(20)
+MORNING_RELAX_FACTOR = float(os.getenv("MORNING_RELAX_FACTOR", "0.7"))
+MORNING_END = os.getenv("MORNING_END", "10:15")
+
+# ====== Earnings avoidance ======
+EARNINGS_AVOID_DAYS = int(os.getenv("EARNINGS_AVOID_DAYS", "1"))
+FINNHUB_API_KEY = os.getenv("FINNHUB_API_KEY", "")  # optional, used only for earnings date
+
+# ====== Trading toggles ======
+ENABLE_TRADING = os.getenv("ENABLE_TRADING", "0") == "1"  # 0=dry-run, 1=transmit (PAPER FIRST)
+ACCOUNT = os.getenv("ACCOUNT", "")                        # e.g., U1234567 (paper)
+ORDER_TIF = os.getenv("ORDER_TIF", "DAY")
+RISK_PER_TRADE_USD = float(os.getenv("RISK_PER_TRADE_USD", "200"))
+
+# Bracket on option premium
+STOP_PCT = float(os.getenv("STOP_PCT", "0.30"))    # 30% loss stop
+TARGET_PCT = float(os.getenv("TARGET_PCT", "0.50"))# 50% gain take profit
+
+# ====== Option selection ======
+DELTA_MIN = float(os.getenv("DELTA_MIN", "0.45"))
+DELTA_MAX = float(os.getenv("DELTA_MAX", "0.65"))
+MAX_ABS_THETA = float(os.getenv("MAX_ABS_THETA", "0.10"))      # per-day theta (rough, abs)
+MIN_OPTION_VOLUME = int(os.getenv("MIN_OPTION_VOLUME", "200"))  # today’s volume
+MAX_SPREAD_PCT = float(os.getenv("MAX_SPREAD_PCT", "0.05"))     # 5% of mid
+MAX_IV = float(os.getenv("MAX_IV", "3.0"))                      # cap absurd IV (absolute, e.g., 3 = 300%)
+
+# ====== Output ======
+LOG_DIR = os.getenv("LOG_DIR", "logs")
+
+# ==== Backtest knobs ====
+UNDERLYING_COST_BPS = float(os.getenv("UNDERLYING_COST_BPS", "1.0"))   # round-trip bps on underlying
+OPTION_SPREAD_BPS   = float(os.getenv("OPTION_SPREAD_BPS", "30.0"))    # option spread as bps of notional proxy
+ATM_DELTA           = float(os.getenv("ATM_DELTA", "0.5"))             # delta proxy for options
+STOP_ATR_MULT       = float(os.getenv("STOP_ATR_MULT", "0.8"))         # initial stop = 0.8 x ATR
+TARGET_ATR_MULT     = float(os.getenv("TARGET_ATR_MULT", "1.0"))       # target = 1.0 x ATR
+MAX_HOLD_BARS       = int(os.getenv("MAX_HOLD_BARS", "24"))            # max bars to hold (5m bars: 24 ≈ 2h)

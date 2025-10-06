@@ -9,3 +9,18 @@ ts,symbol,price,tech_bias,news_bias,direction,confidence,horizon,note
 2025-10-06T10:49:53-04:00,MSFT,523.42,neutral,neutral,NEUTRAL / no-trade,0,wait,Education only — not financial advice.
 2025-10-06T10:49:57-04:00,AMZN,218.52,neutral,neutral,NEUTRAL / no-trade,0,wait,Education only — not financial advice.
 2025-10-06T10:50:02-04:00,META,700.79,neutral,neutral,NEUTRAL / no-trade,0,wait,Education only — not financial advice.
+2025-10-06T10:58:04-04:00,AAPL,257.71,neutral,neutral,NEUTRAL / no-trade,0,wait,"filters: Avg volume 627,118 < 1,000,000",Education only — not financial advice.
+2025-10-06T10:58:08-04:00,NVDA,184.55,neutral,neutral,NEUTRAL / no-trade,0,wait,filters: ATR% 0.48% < 0.50%,Education only — not financial advice.
+2025-10-06T10:58:13-04:00,MSFT,522.63,neutral,neutral,NEUTRAL / no-trade,0,wait,"filters: Avg volume 153,326 < 1,000,000",Education only — not financial advice.
+2025-10-06T10:58:17-04:00,AMZN,218.60,neutral,neutral,NEUTRAL / no-trade,0,wait,"filters: Avg volume 662,629 < 1,000,000",Education only — not financial advice.
+2025-10-06T10:58:21-04:00,META,701.44,neutral,neutral,NEUTRAL / no-trade,0,wait,"filters: Avg volume 309,902 < 1,000,000",Education only — not financial advice.
+2025-10-06T11:17:08-04:00,AAPL,257.84,neutral,neutral,NEUTRAL / no-trade,0,wait,filters: ATR% 0.24% < 0.45%,Education only — not financial advice.
+2025-10-06T11:17:12-04:00,NVDA,184.80,neutral,neutral,NEUTRAL / no-trade,0,wait,filters: ATR% 0.38% < 0.45%,Education only — not financial advice.
+2025-10-06T11:17:17-04:00,MSFT,524.11,neutral,neutral,NEUTRAL / no-trade,0,wait,"filters: Avg volume 152,890 < 250,000",Education only — not financial advice.
+2025-10-06T11:17:21-04:00,AMZN,218.96,neutral,neutral,NEUTRAL / no-trade,0,wait,filters: ATR% 0.21% < 0.45%,Education only — not financial advice.
+2025-10-06T11:17:26-04:00,META,705.72,neutral,neutral,NEUTRAL / no-trade,0,wait,filters: ATR% 0.43% < 0.45%,Education only — not financial advice.
+2025-10-06T11:28:32-04:00,AAPL,257.61,neutral,neutral,NEUTRAL / no-trade,0,wait,filters: ATR% 0.21% < 0.45%,Education only — not financial advice.
+2025-10-06T11:28:36-04:00,NVDA,185.50,neutral,neutral,NEUTRAL / no-trade,0,wait,filters: ATR% 0.37% < 0.45%,Education only — not financial advice.
+2025-10-06T11:28:40-04:00,MSFT,524.36,neutral,neutral,NEUTRAL / no-trade,0,wait,"filters: Avg volume 111,948 < 250,000",Education only — not financial advice.
+2025-10-06T11:28:45-04:00,AMZN,218.58,neutral,neutral,NEUTRAL / no-trade,0,wait,filters: ATR% 0.19% < 0.45%,Education only — not financial advice.
+2025-10-06T11:28:49-04:00,META,704.95,neutral,neutral,NEUTRAL / no-trade,0,wait,"filters: Avg volume 245,538 < 250,000",Education only — not financial advice.

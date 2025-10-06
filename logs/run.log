@@ -1,0 +1,10 @@
+2025-10-06 12:10:25,680 - INFO - Series fails filters: ATR% 0.13% < 0.50%
+2025-10-06 12:11:08,875 - INFO - Series fails filters: ATR% 0.11% < 0.50%
+2025-10-06 12:14:47,545 - INFO - Series fails filters: ATR% 0.11% < 0.25%
+2025-10-06 12:22:07,198 - INFO - Series fails filters (override): ATR% 0.10% < 0.25%
+2025-10-06 12:23:43,365 - INFO - Series fails filters (override): Dollar volume $5,524,920 < $20,000,000
+2025-10-06 12:24:58,755 - INFO - AAPL: NO-TRADE (session window)
+2025-10-06 12:27:17,529 - INFO - AAPL: NO-TRADE (filters) — ATR% 0.13% < 0.25%
+2025-10-06 12:28:10,731 - INFO - AAPL: NO-TRADE (session window)
+2025-10-06 12:28:30,993 - INFO - AAPL: NO-TRADE (session window)
+2025-10-06 12:31:49,001 - INFO - NVIDIA: NO-TRADE (session window)

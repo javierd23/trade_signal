@@ -1,94 +1,84 @@
 # signals.py
 from __future__ import annotations
 import pandas as pd
-from indicators import rsi, macd
+from indicators import ema, rsi, macd, session_vwap
+
 from config import (
-    RSI_WINDOW, MACD_FAST, MACD_SLOW, MACD_SIGNAL
+    RSI_LEN, EMA_FAST_5, EMA_SLOW_5, EMA_FAST_30, EMA_SLOW_30,
+    MACD_FAST, MACD_SLOW, MACD_SIGNAL, MACD_HIST_SIGMA,
+    VOL_MULTIPLIER_LAST_BAR
 )
 
-def compute_indicators(df: pd.DataFrame) -> pd.DataFrame:
-    """
-    Adds RSI, MACD, MACD_SIGNAL, MACD_HIST columns to a copy of df.
-    Expects columns: open, high, low, close, volume
-    """
-    out = df.copy()
-    out["RSI"] = rsi(out, window=RSI_WINDOW)
-    macd_line, signal_line, hist = macd(out, fast=MACD_FAST, slow=MACD_SLOW, signal=MACD_SIGNAL)
-    out["MACD"] = macd_line
-    out["MACD_SIGNAL"] = signal_line
-    out["MACD_HIST"] = hist
+def compute_5min(df5: pd.DataFrame) -> pd.DataFrame:
+    out = df5.copy()
+    out["EMA_FAST"] = ema(out["close"], EMA_FAST_5)
+    out["EMA_SLOW"] = ema(out["close"], EMA_SLOW_5)
+    out["RSI"] = rsi(out["close"], RSI_LEN)
+    m, s, h = macd(out["close"], MACD_FAST, MACD_SLOW, MACD_SIGNAL)
+    out["MACD"] = m; out["MACD_SIGNAL"] = s; out["MACD_HIST"] = h
+    out["VOL_AVG20"] = out["volume"].rolling(20, min_periods=20).mean()
     return out
 
-def signal_from_indicators(df: pd.DataFrame) -> str:
+def compute_30min(df30: pd.DataFrame) -> pd.DataFrame:
+    out = df30.copy()
+    out["EMA_FAST"] = ema(out["close"], EMA_FAST_30)
+    out["EMA_SLOW"] = ema(out["close"], EMA_SLOW_30)
+    return out
+
+def decide_direction(df5: pd.DataFrame, df30: pd.DataFrame) -> tuple[str, str]:
     """
-    Stronger directional filter:
-      - Require MACD cross AND MACD on the 'right' side of zero
-      - Require some MACD_HIST strength (relative to recent stdev)
-      - Tighten RSI extremes and require slope agreement
-    Returns: 'bullish' | 'bearish' | 'neutral'
+    Returns: ("long"|"short"|"neutral", reason)
+    Rules:
+      - Regime (30m): long if EMA50>EMA200, short if EMA50<EMA200
+      - VWAP (session): long only above, short only below
+      - Trigger (5m): EMA8/21 cross OR MACD cross with hist strength
+      - RSI(7): >50 and rising for long; <50 and falling for short
+      - Volume: last bar >= 1.2x avg20
     """
-    if len(df) < 60:
-        return "neutral"
+    if len(df5) < 60 or len(df30) < 220:
+        return "neutral", "not enough bars (5m/30m)"
 
-    last = df.iloc[-1]
-    prev = df.iloc[-2]
+    f5, f30 = df5.iloc[-1], df30.iloc[-1]
+    p5, p5_prev = df5.iloc[-1], df5.iloc[-2]
 
-    macd_cross_up   = (last["MACD"] > last["MACD_SIGNAL"]) and (prev["MACD"] <= prev["MACD_SIGNAL"])
-    macd_cross_down = (last["MACD"] < last["MACD_SIGNAL"]) and (prev["MACD"] >= prev["MACD_SIGNAL"])
+    # Regime (30m)
+    regime_up   = f30["EMA_FAST"] > f30["EMA_SLOW"]
+    regime_down = f30["EMA_FAST"] < f30["EMA_SLOW"]
+    if not (regime_up or regime_down):
+        return "neutral", "30m regime flat"
 
-    # RSI extremes and slope (tighter)
-    rsi_bounce_up   = (prev["RSI"] < 25) and (last["RSI"] > prev["RSI"])
-    rsi_rollover_dn = (prev["RSI"] > 75) and (last["RSI"] < prev["RSI"])
-    rsi_mid_up      = (last["RSI"] > 50) and (last["RSI"] > prev["RSI"])
-    rsi_mid_dn      = (last["RSI"] < 50) and (last["RSI"] < prev["RSI"])
+    # VWAP positioning
+    vwap = session_vwap(df5)
+    if pd.isna(vwap):
+        return "neutral", "no vwap"
+    above_vwap = f5["close"] > vwap
 
-    # MACD zero-line regime filter
-    macd_above_zero = last["MACD"] > 0
-    macd_below_zero = last["MACD"] < 0
+    # Triggers: EMA cross and MACD cross
+    ema_cross_up   = (p5["EMA_FAST"] > p5["EMA_SLOW"]) and (df5["EMA_FAST"].iloc[-2] <= df5["EMA_SLOW"].iloc[-2])
+    ema_cross_down = (p5["EMA_FAST"] < p5["EMA_SLOW"]) and (df5["EMA_FAST"].iloc[-2] >= df5["EMA_SLOW"].iloc[-2])
 
-    # Require some histogram momentum relative to recent “noise”
-    hist_std = df["MACD_HIST"].tail(50).std()
+    macd_cross_up   = (p5["MACD"] > p5["MACD_SIGNAL"]) and (df5["MACD"].iloc[-2] <= df5["MACD_SIGNAL"].iloc[-2])
+    macd_cross_down = (p5["MACD"] < p5["MACD_SIGNAL"]) and (df5["MACD"].iloc[-2] >= df5["MACD_SIGNAL"].iloc[-2])
+
+    # MACD histogram strength relative to noise
+    hist_std = df5["MACD_HIST"].tail(50).std()
     hist_std = hist_std if pd.notna(hist_std) and hist_std > 0 else 1e-6
-    hist_up_ok = last["MACD_HIST"] > 0.5 * hist_std
-    hist_dn_ok = last["MACD_HIST"] < -0.5 * hist_std
+    hist_up_ok = p5["MACD_HIST"] >  MACD_HIST_SIGMA * hist_std
+    hist_dn_ok = p5["MACD_HIST"] < -MACD_HIST_SIGMA * hist_std
 
-    strong_up = macd_cross_up and macd_above_zero and hist_up_ok and (rsi_bounce_up or rsi_mid_up)
-    strong_dn = macd_cross_down and macd_below_zero and hist_dn_ok and (rsi_rollover_dn or rsi_mid_dn)
+    # RSI slope
+    rsi_up = (p5["RSI"] > 50) and (p5["RSI"] > df5["RSI"].iloc[-2])
+    rsi_dn = (p5["RSI"] < 50) and (p5["RSI"] < df5["RSI"].iloc[-2])
 
-    if strong_up:
-        return "bullish"
-    if strong_dn:
-        return "bearish"
-    return "neutral"
+    # Volume spike
+    vol_ok = (p5["volume"] >= VOL_MULTIPLIER_LAST_BAR * (p5["VOL_AVG20"] or 1))
 
-def fuse_with_news(tech_bias: str, news_bias: str) -> dict:
-    """
-    Combine technical + news into a final directional suggestion.
-    """
-    news_num = {"bullish": 1, "neutral": 0, "bearish": -1}[news_bias]
-    tech_num = {"bullish": 1, "neutral": 0, "bearish": -1}[tech_bias]
-    score = tech_num + news_num  # -2..+2
+    # Long decision
+    if regime_up and above_vwap and vol_ok and rsi_up and (ema_cross_up or (macd_cross_up and hist_up_ok)):
+        return "long", "regime_up vwap_above rsi_up trigger_ok vol_ok"
 
-    if score >= 2:
-        idea = "CALL (high)"
-        horizon = "intraday to 1 week"
-    elif score == 1:
-        idea = "CALL (moderate)"
-        horizon = "intraday / 2–3 days"
-    elif score == 0:
-        idea = "NEUTRAL / no-trade"
-        horizon = "wait"
-    elif score == -1:
-        idea = "PUT (moderate)"
-        horizon = "intraday / 2–3 days"
-    else:  # -2
-        idea = "PUT (high)"
-        horizon = "intraday to 1 week"
+    # Short decision
+    if regime_down and (not above_vwap) and vol_ok and rsi_dn and (ema_cross_down or (macd_cross_down and hist_dn_ok)):
+        return "short", "regime_down vwap_below rsi_dn trigger_ok vol_ok"
 
-    return {
-        "tech_bias": tech_bias,
-        "news_bias": news_bias,
-        "direction": idea,
-        "confidence_score": int(score),
-        "suggested_horizon": horizon,
-    }
+    return "neutral", "filters not aligned"

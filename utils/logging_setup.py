@@ -1,15 +1,16 @@
-import logging
-from logging.handlers import RotatingFileHandler
+# utils/logging_setup.py
+import logging, os
+from pathlib import Path
+from config import LOG_DIR
 
-def setup_logger(name="signals", log_file="signals.log"):
+def setup_logger(name: str = "ibsignals"):
+    Path(LOG_DIR).mkdir(parents=True, exist_ok=True)
     logger = logging.getLogger(name)
+    if logger.handlers: return logger
     logger.setLevel(logging.INFO)
-    if not logger.handlers:
-        handler = RotatingFileHandler(log_file, maxBytes=5_000_000, backupCount=3)
-        fmt = logging.Formatter("%(asctime)s - %(levelname)s - %(message)s")
-        handler.setFormatter(fmt)
-        logger.addHandler(handler)
-        stream = logging.StreamHandler()
-        stream.setFormatter(fmt)
-        logger.addHandler(stream)
+    fmt = logging.Formatter("%(asctime)s - %(levelname)s - %(message)s")
+    fh = logging.FileHandler(os.path.join(LOG_DIR, "run.log"))
+    fh.setFormatter(fmt); logger.addHandler(fh)
+    sh = logging.StreamHandler()
+    sh.setFormatter(fmt); logger.addHandler(sh)
     return logger
