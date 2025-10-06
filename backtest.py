@@ -26,7 +26,7 @@ def option_proxy_pnl(dir_sign: int, under_ret: float) -> float:
     spread_cost = OPTION_NOTIONAL_PER_TRADE * bps_to_frac(OPTION_SPREAD_BPS)
     return ATM_DELTA * (dir_sign * under_ret) * OPTION_NOTIONAL_PER_TRADE - spread_cost
 
-def run_backtest(symbol: str = "AAPL", duration: str = "8 W", barSize: str = "30 mins") -> None:
+def run_backtest(symbol: str = "NVDA", duration: str = "8 W", barSize: str = "30 mins") -> None:
     with IBData() as ibd:
         df = ibd.fetch_historical(symbol, duration=duration, barSize=barSize)
     if df.empty or len(df) < MIN_BARS:

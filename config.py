@@ -78,3 +78,8 @@ OPTION_NOTIONAL_PER_TRADE = float(os.getenv("OPTION_NOTIONAL_PER_TRADE", "10000"
 
 # ===== Output paths =====
 SIGNALS_CSV = os.getenv("SIGNALS_CSV", "data/backtests/today_signals.csv")
+
+# new convenience knobs (can be overridden via .env)
+HIST_DURATION = os.getenv("HIST_DURATION", "3 D")
+BAR_SIZE = os.getenv("BAR_SIZE", "5 mins")
+ENFORCE_SESSION_WINDOW = os.getenv("ENFORCE_SESSION_WINDOW", "1") == "1"

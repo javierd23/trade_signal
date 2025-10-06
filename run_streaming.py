@@ -87,4 +87,4 @@ def stream_symbol(symbol: str = "AAPL"):
     ibd.ib.run()  # starts the asyncio event loop for ib_insync
 
 if __name__ == "__main__":
-    stream_symbol("AAPL")
+    stream_symbol("NVDA")
